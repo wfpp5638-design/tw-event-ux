@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣活動搜｜UX 可用性評估紀錄表（Google 試算表雲端版）</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --success: #16a34a;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.2rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-secondary { background: #334155; color: #fff; }
+  .btn-secondary:hover:not(:disabled) { background: #475569; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #15803d; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+
+  .container {
+    max-width: 1050px;
+    margin: 20px auto;
+    padding: 0 16px 80px;
+  }
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    background: var(--card);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    align-items: center;
+  }
+  .tab-btn {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+  .tab-btn.uploaded::after {
+    content: " ✓已上傳";
+    font-size: 0.75rem;
+    color: #16a34a;
+    font-weight: bold;
+  }
+  .tab-btn.active.uploaded::after { color: #bbf7d0; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.12rem;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 0.78rem;
+    background: #e0e7ff;
+    color: #1e40af;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+
+  .scenario-box {
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 14px;
+    font-size: 0.92rem;
+  }
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: normal;
+    cursor: pointer;
+  }
+  .check-item input { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; }
+  .obs-hints { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; padding-left: 18px; }
+  .timer-row { display: flex; align-items: center; gap: 8px; }
+  .timer-btn { padding: 6px 10px; font-size: 0.82rem; white-space: nowrap; }
+
+  .cloud-panel {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .cloud-panel p { margin: 0; font-size: 0.9rem; color: #065f46; }
+  .submit-big {
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+  }
+  .status-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 8px 24px;
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 99;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>台灣活動搜｜UX 可用性評估（雲端同步版）</h1>
+  <div class="toolbar">
+    <button class="btn-success" id="topUploadBtn" onclick="uploadToGoogleSheets()">☁️ 送出此份問卷至 Google 試算表</button>
+    <button class="btn-secondary" onclick="exportCSV()">📥 備份匯出 CSV</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="cloud-panel">
+    <div>
+      <p><strong>☁️ 雲端多人連線模式：</strong>填寫過程會自動暫存在您的裝置上；完成此份受測者紀錄後，請點擊右側<strong>「送出此份問卷至 Google 試算表」</strong>，資料即會即時寫入研究團隊的雲端表格。</p>
+    </div>
+    <button class="btn-success submit-big" id="panelUploadBtn" onclick="uploadToGoogleSheets()">☁️ 送出至雲端試算表</button>
+  </div>
+
+  <!-- Participant Selector -->
+  <div class="tabs-bar" id="tabsBar"></div>
+
+  <!-- Main Form View -->
+  <div id="formView">
+    <div class="card">
+      <h2>
+        <span>受測者基本資料與整體紀錄</span>
+        <button class="btn-danger" style="font-size:0.8rem;padding:4px 10px;" onclick="clearCurrentRecord()">清空此份紀錄</button>
+      </h2>
+      <div class="grid-3">
+        <div>
+          <label>受測者編號 / 姓名 *</label>
+          <input type="text" data-field="participantName" placeholder="例如：P01 王小明">
+        </div>
+        <div>
+          <label>施測日期</label>
+          <input type="date" data-field="testDate">
+        </div>
+        <div>
+          <label>測試人員 / 測試裝置</label>
+          <input type="text" data-field="device" placeholder="例如：測試員A / iPhone Safari">
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label>受測者背景簡述 / 整體觀察總結</label>
+        <textarea data-field="overallNotes" placeholder="記錄受測者平時找活動習慣、整體操作流暢度或整體建議..."></textarea>
+      </div>
+    </div>
+
+    <div id="tasksContainer"></div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <button class="btn-success submit-big" id="bottomUploadBtn" onclick="uploadToGoogleSheets()">☁️ 完成填寫，送出此份問卷至 Google 試算表</button>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <span id="saveStatus">✅ 本機暫存就緒</span>
+  <span id="cloudStatus">☁️ 尚未設定 Apps Script 網址（請先貼上部署網址）</span>
+</div>
+
+<script>
+// =========================================================================
+// 【重要設定】請將您部署好的 Google Apps Script 網頁應用程式網址貼在下方引號內
+// =========================================================================
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/library/d/1QOHiwu4jwi3iXtuKDTwhnKTNh-n8V4LfcbfpK1ENZNa2lu9JVv-_5A4X/1";
+
+const TASKS = [
+  {
+    id: 1,
+    title: "1｜搜尋符合需求的活動",
+    heuristics: "#1 系統狀態可視性；#4 一致性與標準；#6 辨識而非想起；#7 彈性及有效率的使用",
+    scenario: "這個週末你想帶家人到臺北市或新北市參加免費活動。請使用「台灣活動搜」找到一項你願意參加的活動。",
+    checks: [
+      "進入網站並找到本週末活動",
+      "設定臺北市或新北市及感興趣的類型",
+      "找出免費或符合預算的活動"
+    ],
+    observations: [
+      "是否能找到搜尋及篩選功能？",
+      "是否知道已套用的條件，並能修改或清除？",
+      "活動日期、地點與費用是否易於辨識？"
+    ]
+  },
+  {
+    id: 2,
+    title: "2｜確認活動資訊與可信度",
+    heuristics: "#1 系統狀態可視性；#2 系統與真實世界的一致性；#8 美感及極簡設計；#10 提供說明",
+    scenario: "你找到一個感興趣的活動，但還不確定是否值得前往。請確認重要資訊與當天天氣，並決定是否參加。",
+    checks: [
+      "查看日期、時間、地點及費用",
+      "找出主辦單位或官方資料來源",
+      "查看活動天氣並做出判斷"
+    ],
+    observations: [
+      "重要資訊是否容易找到？",
+      "官方來源是否標示清楚？",
+      "是否需要另開網站查證？"
+    ]
+  },
+  {
+    id: 3,
+    title: "3｜查詢交通與停車資訊",
+    heuristics: "#2 系統與真實世界的一致性；#3 使用者控制與自由；#6 辨識而非想起；#7 彈性及有效率的使用",
+    scenario: "你決定參加某項活動，但不熟悉現場。請確認如何前往，以及附近是否方便停車。",
+    checks: [
+      "找到活動地點與附近停車場",
+      "查看停車費率、車位資訊（若提供）",
+      "嘗試取得大眾運輸路線"
+    ],
+    observations: [
+      "交通與停車資訊是否容易找到？",
+      "距離、費率與即時資料是否易懂？",
+      "能否取得大眾運輸指引？（註：大眾運輸屬既有功能缺口，請區分介面問題與功能未提供）"
+    ]
+  },
+  {
+    id: 4,
+    title: "4｜尋找周邊美食與景點",
+    heuristics: "#4 一致性與標準；#6 辨識而非想起；#7 彈性及有效率的使用；#8 美感及極簡設計",
+    scenario: "你想在活動結束後和家人吃飯、順道走走。請找出一家感興趣的附近餐廳，以及一個順遊景點。",
+    checks: [
+      "從活動頁找到周邊美食",
+      "查看餐廳位置或相關資訊",
+      "找出附近可順遊景點"
+    ],
+    observations: [
+      "美食與景點入口是否明顯？",
+      "是否能區分資訊類別與距離？",
+      "是否需要頻繁切換外部網站？"
+    ]
+  },
+  {
+    id: 5,
+    title: "5｜收藏活動與設定提醒",
+    heuristics: "#1 系統狀態可視性；#3 使用者控制與自由；#5 錯誤預防；#9 辨識、診斷及復原錯誤",
+    scenario: "你對某活動有興趣，但尚未確定是否有空。請先保存活動，安排之後查看，並試著取消收藏。",
+    checks: [
+      "將活動加入收藏",
+      "查看收藏清單",
+      "嘗試加入行事曆或設定提醒",
+      "取消一項收藏"
+    ],
+    observations: [
+      "收藏後是否有明確回饋？",
+      "是否知道在哪裡查看收藏？",
+      "取消操作是否容易，失敗時有無提示？"
+    ]
+  }
+];
+
+const STORAGE_KEY = "tw_event_ux_cloud_v1";
+let records = [];
+let currentIndex = 0;
+let timers = {};
+
+function createEmptyRecord() {
+  const rec = {
+    uploaded: false,
+    participantName: "",
+    testDate: new Date().toISOString().slice(0, 10),
+    device: "",
+    overallNotes: "",
+    tasks: {}
+  };
+  TASKS.forEach(t => {
+    rec.tasks[t.id] = {
+      checks: t.checks.map(() => false),
+      status: "",
+      seconds: "",
+      errors: "",
+      difficulty: "",
+      q2_slowStep: "",
+      q3_expectation: "",
+      q4_improve: "",
+      notes: ""
+    };
+  });
+  return rec;
+}
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) records = JSON.parse(raw);
+  } catch (e) { console.error(e); }
+  while (records.length < 10) records.push(createEmptyRecord());
+
+  const cloudEl = document.getElementById("cloudStatus");
+  if (GOOGLE_SCRIPT_URL.startsWith("https://script.google.com/")) {
+    cloudEl.textContent = "☁️ 雲端試算表連線已就緒";
+  }
+}
+
+function saveRecords() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  const now = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+  document.getElementById("saveStatus").textContent = `✅ 本機已暫存 (${now})`;
+  renderTabs();
+}
+
+function addSlot() {
+  records.push(createEmptyRecord());
+  currentIndex = records.length - 1;
+  saveRecords();
+  renderForm();
+}
+
+function renderTabs() {
+  const bar = document.getElementById("tabsBar");
+  bar.innerHTML = "";
+  records.forEach((rec, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (idx === currentIndex ? " active" : "") + (rec.uploaded ? " uploaded" : "");
+    const labelName = rec.participantName.trim() ? rec.participantName.trim() : `受測者 #${idx + 1}`;
+    btn.textContent = `${idx + 1}. ${labelName}`;
+    btn.onclick = () => {
+      stopAllTimers();
+      currentIndex = idx;
+      renderTabs();
+      renderForm();
+    };
+    bar.appendChild(btn);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.className = "btn-outline";
+  addBtn.style.padding = "6px 10px";
+  addBtn.style.fontSize = "0.85rem";
+  addBtn.textContent = "＋ 新增第 " + (records.length + 1) + " 份";
+  addBtn.onclick = addSlot;
+  bar.appendChild(addBtn);
+}
+
+function buildTaskCards() {
+  const container = document.getElementById("tasksContainer");
+  container.innerHTML = "";
+  TASKS.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <h2>
+        <span>${t.title}</span>
+        <span class="badge">對應法則：${t.heuristics}</span>
+      </h2>
+      <div class="scenario-box">
+        <strong>受測者情境與目標（僅朗讀此段）：</strong>${t.scenario}
+      </div>
+      <label>測試人員檢核（勾選受測者獨立完成之項目）</label>
+      <div class="checklist">
+        ${t.checks.map((c, ci) => `
+          <label class="check-item">
+            <input type="checkbox" data-task="${t.id}" data-check="${ci}">
+            <span>${c}</span>
+          </label>
+        `).join("")}
+      </div>
+      <label>觀察重點提示</label>
+      <ul class="obs-hints">
+        ${t.observations.map(o => `<li>${o}</li>`).join("")}
+      </ul>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div>
+          <label>完成情況</label>
+          <select data-task="${t.id}" data-tfield="status">
+            <option value="">-- 請選擇 --</option>
+            <option value="成功">成功</option>
+            <option value="部分成功">部分成功</option>
+            <option value="失敗">失敗</option>
+          </select>
+        </div>
+        <div>
+          <label>完成時間（秒數）</label>
+          <div class="timer-row">
+            <input type="number" min="0" data-task="${t.id}" data-tfield="seconds" placeholder="秒數">
+            <button type="button" class="btn-primary timer-btn" id="timerBtn_${t.id}" onclick="toggleTimer(${t.id})">▶ 計時</button>
+          </div>
+        </div>
+        <div>
+          <label>錯誤與求助次數（誤點/重複/求助）</label>
+          <input type="number" min="0" data-task="${t.id}" data-tfield="errors" placeholder="次數">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label>1. 剛才操作有多容易？（1 非常困難 ～ 5 非常容易）</label>
+          <select data-task="${t.id}" data-tfield="difficulty">
+            <option value="">-- 請評分 --</option>
+            <option value="1">1 分（非常困難）</option>
+            <option value="2">2 分（困難）</option>
+            <option value="3">3 分（普通）</option>
+            <option value="4">4 分（容易）</option>
+            <option value="5">5 分（非常容易）</option>
+          </select>
+        </div>
+        <div>
+          <label>2. 哪個步驟最花時間？</label>
+          <input type="text" data-task="${t.id}" data-tfield="q2_slowStep" placeholder="受測者回答最耗時的步驟...">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label>3. 哪個功能或資訊與原先預期不同？</label>
+          <input type="text" data-task="${t.id}" data-tfield="q3_expectation" placeholder="預期落差紀錄...">
+        </div>
+        <div>
+          <label>4. 如果只能改善一個地方，你會選什麼？</label>
+          <input type="text" data-task="${t.id}" data-tfield="q4_improve" placeholder="受測者優先改善建議...">
+        </div>
+      </div>
+
+      <div>
+        <label>質性回饋與測試員觀察（疑問、卡關位置、是否為既有功能缺口）</label>
+        <textarea data-task="${t.id}" data-tfield="notes" placeholder="詳細記錄卡關原因與操作行為..."></textarea>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.querySelectorAll("[data-field]").forEach(el => {
+    el.addEventListener("input", () => {
+      records[currentIndex][el.dataset.field] = el.value;
+      saveRecords();
+    });
+  });
+
+  document.querySelectorAll("[data-task]").forEach(el => {
+    const tid = el.dataset.task;
+    if (el.dataset.check !== undefined) {
+      const ci = Number(el.dataset.check);
+      el.addEventListener("change", () => {
+        records[currentIndex].tasks[tid].checks[ci] = el.checked;
+        saveRecords();
+      });
+    } else if (el.dataset.tfield) {
+      const tf = el.dataset.tfield;
+      el.addEventListener("input", () => {
+        records[currentIndex].tasks[tid][tf] = el.value;
+        saveRecords();
+      });
+    }
+  });
+}
+
+function renderForm() {
+  const rec = records[currentIndex];
+  document.querySelectorAll("[data-field]").forEach(el => {
+    el.value = rec[el.dataset.field] || "";
+  });
+
+  TASKS.forEach(t => {
+    const tData = rec.tasks[t.id];
+    t.checks.forEach((_, ci) => {
+      const cb = document.querySelector(`[data-task="${t.id}"][data-check="${ci}"]`);
+      if (cb) cb.checked = !!tData.checks[ci];
+    });
+    ["status", "seconds", "errors", "difficulty", "q2_slowStep", "q3_expectation", "q4_improve", "notes"].forEach(tf => {
+      const inp = document.querySelector(`[data-task="${t.id}"][data-tfield="${tf}"]`);
+      if (inp) inp.value = tData[tf] || "";
+    });
+  });
+}
+
+function toggleTimer(taskId) {
+  const btn = document.getElementById(`timerBtn_${taskId}`);
+  const inp = document.querySelector(`[data-task="${taskId}"][data-tfield="seconds"]`);
+  if (timers[taskId]) {
+    clearInterval(timers[taskId]);
+    delete timers[taskId];
+    btn.textContent = "▶ 計時";
+    btn.classList.remove("btn-danger");
+    btn.classList.add("btn-primary");
+    saveRecords();
+  } else {
+    let sec = Number(inp.value) || 0;
+    btn.textContent = "⏹ 停止";
+    btn.classList.remove("btn-primary");
+    btn.classList.add("btn-danger");
+    timers[taskId] = setInterval(() => {
+      sec += 1;
+      inp.value = sec;
+      records[currentIndex].tasks[taskId].seconds = String(sec);
+    }, 1000);
+  }
+}
+
+function stopAllTimers() {
+  Object.keys(timers).forEach(tid => {
+    clearInterval(timers[tid]);
+    delete timers[tid];
+    const btn = document.getElementById(`timerBtn_${tid}`);
+    if (btn) {
+      btn.textContent = "▶ 計時";
+      btn.classList.remove("btn-danger");
+      btn.classList.add("btn-primary");
+    }
+  });
+}
+
+function clearCurrentRecord() {
+  if (!confirm(`確定要清空「第 ${currentIndex + 1} 份問卷」的所有資料嗎？`)) return;
+  stopAllTimers();
+  records[currentIndex] = createEmptyRecord();
+  saveRecords();
+  renderForm();
+}
+
+async function uploadToGoogleSheets() {
+  if (!GOOGLE_SCRIPT_URL.startsWith("https://script.google.com/")) {
+    alert("尚未設定 Google Apps Script 網址！\n請打開 HTML 檔案，找到 GOOGLE_SCRIPT_URL 並貼上您部署的網址。");
+    return;
+  }
+
+  stopAllTimers();
+  const rec = records[currentIndex];
+  if (!rec.participantName.trim()) {
+    alert("請先填寫「受測者編號 / 姓名」再送出！");
+    return;
+  }
+
+  if (rec.uploaded && !confirm("這份問卷已經上傳過一次了，確定要再次送出（會新增一筆紀錄）嗎？")) {
+    return;
+  }
+
+  const payload = {
+    participantName: rec.participantName,
+    testDate: rec.testDate,
+    device: rec.device,
+    overallNotes: rec.overallNotes,
+    tasks: {}
+  };
+
+  TASKS.forEach(t => {
+    const td = rec.tasks[t.id];
+    payload.tasks[t.id] = {
+      checkedCount: `${td.checks.filter(Boolean).length}/${t.checks.length}`,
+      status: td.status,
+      seconds: td.seconds,
+      errors: td.errors,
+      difficulty: td.difficulty,
+      q2_slowStep: td.q2_slowStep,
+      q3_expectation: td.q3_expectation,
+      q4_improve: td.q4_improve,
+      notes: td.notes
+    };
+  });
+
+  const btns = [
+    document.getElementById("topUploadBtn"),
+    document.getElementById("panelUploadBtn"),
+    document.getElementById("bottomUploadBtn")
+  ];
+  btns.forEach(b => { b.disabled = true; b.textContent = "⏳ 傳送資料中..."; });
+
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+
+    rec.uploaded = true;
+    saveRecords();
+    alert(`✅ 「${rec.participantName}」的問卷已成功送出至 Google 試算表！`);
+  } catch (err) {
+    alert("❌ 上傳失敗，請檢查網路連線或 Apps Script 權限設定：" + err.message);
+  } finally {
+    document.getElementById("topUploadBtn").textContent = "☁️ 送出此份問卷至 Google 試算表";
+    document.getElementById("panelUploadBtn").textContent = "☁️ 送出至雲端試算表";
+    document.getElementById("bottomUploadBtn").textContent = "☁️ 完成填寫，送出此份問卷至 Google 試算表";
+    btns.forEach(b => { b.disabled = false; });
+  }
+}
+
+function csvEscape(val) {
+  return '"' + String(val ?? "").replace(/"/g, '""') + '"';
+}
+
+function exportCSV() {
+  const headers = ["問卷編號", "受測者姓名/編號", "施測日期", "測試人員/裝置", "整體觀察總結"];
+  TASKS.forEach(t => {
+    const p = `任務${t.id}`;
+    headers.push(`${p}_檢核完成數`, `${p}_完成情況`, `${p}_完成秒數`, `${p}_錯誤求助次數`, `${p}_難易度(1-5)`, `${p}_最花時間步驟`, `${p}_與預期不同處`, `${p}_最想改善處`, `${p}_質性回饋與觀察`);
+  });
+
+  const rows = [headers.map(csvEscape).join(",")];
+  records.forEach((rec, idx) => {
+    const row = [idx + 1, rec.participantName, rec.testDate, rec.device, rec.overallNotes];
+    TASKS.forEach(t => {
+      const td = rec.tasks[t.id];
+      row.push(`${td.checks.filter(Boolean).length}/${t.checks.length}`, td.status, td.seconds, td.errors, td.difficulty, td.q2_slowStep, td.q3_expectation, td.q4_improve, td.notes);
+    });
+    rows.push(row.map(csvEscape).join(","));
+  });
+
+  const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `台灣活動搜_UX可用性評估紀錄_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+loadRecords();
+buildTaskCards();
+renderTabs();
+renderForm();
+</script>
+</body>
+</html>
